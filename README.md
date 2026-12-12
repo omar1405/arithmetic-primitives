@@ -44,7 +44,7 @@ Shared modules: `enc_tree` (first-set-bit search), `dadda_tree` and `comp42_tree
 
 ![Depth and size of the three reductions](docs/img/reduction.png)
 
-<!-- RESULTS-NOTE -->
+On the ZU7EV the measurement goes the other way from the usual FPGA advice. With one output register and no internal pipeline, the carry-save tree reaches 621 MHz in 321 LUTs and the adder tree 490 MHz in 252 LUTs: the carry-save tree is 27 % faster and 27 % larger. In the RTL the adder tree has four carry-propagate adders in series, and the carry-save tree has six levels of counters and one adder.
 
 **Pipelined adder.** The adder is cut into `STAGES` segments. Segment k is added in stage k and its carry is registered for segment k + 1. Delay lines hold the upper operand bits until their carry arrives, so the longest carry chain is one segment.
 
@@ -83,21 +83,25 @@ The regression checks these formulas: an output must match the model exactly `LA
 <!-- PPA-TABLE:BEGIN -->
 | Config | Parameters | LUT | FF | BRAM | DSP | Fmax (MHz) | Dynamic power (mW) |
 |---|---|--:|--:|--:|--:|--:|--:|
-| `lzc64` | WIDTH=64 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `bshift64_p0` | WIDTH=64, STAGES_PER_REG=0 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `bshift64_p2` | WIDTH=64, STAGES_PER_REG=2 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `popcount64` | WIDTH=64, STAGES_PER_REG=4 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `csa16x16` | N=16, WIDTH=16 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `addtree16x16` | N=16, WIDTH=16 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `mult16` | WIDTH_A=16, WIDTH_B=16, LATENCY=3 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `mult32` | WIDTH_A=32, WIDTH_B=32, LATENCY=5 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `add128_s1` | WIDTH=128, STAGES=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `add128_s4` | WIDTH=128, STAGES=4 | n/a | n/a | n/a | n/a | n/a | n/a |
+| `lzc64` | WIDTH=64 | 58 | 8 | 0 | 0 | 745 | 1 |
+| `bshift64_p0` | WIDTH=64, STAGES_PER_REG=0 | 287 | 66 | 0 | 0 | 615 | 12 |
+| `bshift64_p2` | WIDTH=64, STAGES_PER_REG=2 | 339 | 208 | 0 | 0 | 784 | 15 |
+| `popcount64` | WIDTH=64, STAGES_PER_REG=4 | 95 | 68 | 0 | 0 | 784 | 7 |
+| `csa16x16` | N=16, WIDTH=16 | 321 | 21 | 0 | 0 | 621 | 21 |
+| `addtree16x16` | N=16, WIDTH=16 | 252 | 21 | 0 | 0 | 490 | 9 |
+| `mult16` | WIDTH_A=16, WIDTH_B=16, LATENCY=3 | 0 | 3 | 0 | 1 | 784 | 2 |
+| `mult32` | WIDTH_A=32, WIDTH_B=32, LATENCY=5 | 9 (9 as RAM) | 69 | 0 | 4 | 646 | 11 |
+| `add128_s1` | WIDTH=128, STAGES=1 | 129 | 130 | 0 | 0 | 784 | 5 |
+| `add128_s4` | WIDTH=128, STAGES=4 | 144 (16 as RAM) | 648 | 0 | 0 | 653 | 28 |
 
-- **Vivado**: Vivado, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax = 1 / (clock period − WNS), capped by the clock pulse-width limit. BRAM counts RAMB36 tiles (a RAMB18 is 0.5).
+- **Vivado**: Vivado 2025.2, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax = 1 / (clock period − WNS), capped by the clock pulse-width limit. BRAM counts RAMB36 tiles (a RAMB18 is 0.5).
 - **Dynamic power** is Vivado's vectorless estimate at the constrained clock, so compare it between configurations, not against measurements.
 - n/a means the run is missing or failed. Raw tool reports are not committed; the parsed CSV files are in [`ppa/results/`](ppa/results/).
 <!-- PPA-TABLE:END -->
+
+![LUTs, flip-flops and Fmax per configuration](docs/img/ppa.png)
+
+Fmax values of 784 MHz are the clock pulse-width limit of the flip-flops, not a logic path. Cutting the 128-bit adder into four segments does not help on this device: one carry chain already meets that limit, and the delay lines added by the pipeline map to shift-register LUTs, whose pulse-width limit is lower (653 MHz). The same limit caps `mult32`.
 
 ## Verification
 
