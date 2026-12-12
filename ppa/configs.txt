@@ -1,0 +1,11 @@
+# NAME TOP CLK_NS PARAMS (comma-separated NAME=VALUE, or - for the defaults)
+lzc64         lzc                  2.0 WIDTH=64
+bshift64_p0   barrel_shifter       2.0 WIDTH=64,STAGES_PER_REG=0
+bshift64_p2   barrel_shifter       2.0 WIDTH=64,STAGES_PER_REG=2
+popcount64    popcount             2.0 WIDTH=64,STAGES_PER_REG=4
+csa16x16      csa_tree             2.0 N=16,WIDTH=16
+addtree16x16  adder_tree           2.0 N=16,WIDTH=16
+mult16        pipelined_multiplier 2.0 WIDTH_A=16,WIDTH_B=16,LATENCY=3
+mult32        pipelined_multiplier 2.0 WIDTH_A=32,WIDTH_B=32,LATENCY=5
+add128_s1     pipelined_adder      2.0 WIDTH=128,STAGES=1
+add128_s4     pipelined_adder      2.0 WIDTH=128,STAGES=4
