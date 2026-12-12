@@ -85,23 +85,23 @@ The regression checks these formulas: an output must match the model exactly `LA
 |---|---|--:|--:|--:|--:|--:|--:|
 | `lzc64` | WIDTH=64 | 58 | 8 | 0 | 0 | 745 | 1 |
 | `bshift64_p0` | WIDTH=64, STAGES_PER_REG=0 | 287 | 66 | 0 | 0 | 615 | 12 |
-| `bshift64_p2` | WIDTH=64, STAGES_PER_REG=2 | 339 | 208 | 0 | 0 | 784 | 15 |
-| `popcount64` | WIDTH=64, STAGES_PER_REG=4 | 95 | 68 | 0 | 0 | 784 | 7 |
+| `bshift64_p2` | WIDTH=64, STAGES_PER_REG=2 | 339 | 208 | 0 | 0 | 775 | 15 |
+| `popcount64` | WIDTH=64, STAGES_PER_REG=4 | 95 | 68 | 0 | 0 | 775 | 7 |
 | `csa16x16` | N=16, WIDTH=16 | 321 | 21 | 0 | 0 | 621 | 21 |
 | `addtree16x16` | N=16, WIDTH=16 | 252 | 21 | 0 | 0 | 490 | 9 |
-| `mult16` | WIDTH_A=16, WIDTH_B=16, LATENCY=3 | 0 | 3 | 0 | 1 | 784 | 2 |
+| `mult16` | WIDTH_A=16, WIDTH_B=16, LATENCY=3 | 0 | 3 | 0 | 1 | 775 | 2 |
 | `mult32` | WIDTH_A=32, WIDTH_B=32, LATENCY=5 | 9 (9 as RAM) | 69 | 0 | 4 | 646 | 11 |
-| `add128_s1` | WIDTH=128, STAGES=1 | 129 | 130 | 0 | 0 | 784 | 5 |
-| `add128_s4` | WIDTH=128, STAGES=4 | 144 (16 as RAM) | 648 | 0 | 0 | 653 | 28 |
+| `add128_s1` | WIDTH=128, STAGES=1 | 129 | 130 | 0 | 0 | 775 | 5 |
+| `add128_s4` | WIDTH=128, STAGES=4 | 144 (16 as RAM) | 648 | 0 | 0 | 775 | 28 |
 
-- **Vivado**: Vivado 2025.2, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax = 1 / (clock period − WNS), capped by the clock pulse-width limit. BRAM counts RAMB36 tiles (a RAMB18 is 0.5).
+- **Vivado**: Vivado 2025.2, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax is the lowest of three limits: the worst logic path, 1 / (clock period − WNS); the minimum clock period of the cells used, from the pulse-width checks of the timing report (637 MHz for a RAMB36, 600 MHz for an UltraRAM); and the 775 MHz limit of the clock buffer (DS925, speed grade -2), which an out-of-context run does not contain. BRAM counts RAMB36 tiles (a RAMB18 is 0.5); UltraRAM blocks are listed beside it.
 - **Dynamic power** is Vivado's vectorless estimate at the constrained clock, so compare it between configurations, not against measurements.
 - n/a means the run is missing or failed. Raw tool reports are not committed; the parsed CSV files are in [`ppa/results/`](ppa/results/).
 <!-- PPA-TABLE:END -->
 
 ![LUTs, flip-flops and Fmax per configuration](docs/img/ppa.png)
 
-Fmax values of 784 MHz are the clock pulse-width limit of the flip-flops, not a logic path. Cutting the 128-bit adder into four segments does not help on this device: one carry chain already meets that limit, and the delay lines added by the pipeline map to shift-register LUTs, whose pulse-width limit is lower (653 MHz). The same limit caps `mult32`.
+Fmax values of 775 MHz are the clock-buffer limit of the device, not a logic path. Cutting the 128-bit adder into four segments does not help on this device: one carry chain already exceeds that limit, so the pipeline only adds registers and shift-register LUTs. The 32-bit multiplier, built from four DSP blocks, is limited by a logic path at 646 MHz.
 
 ## Verification
 
